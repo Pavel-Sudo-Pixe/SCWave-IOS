@@ -43,7 +43,7 @@ Do not put a Telegram bot token into this repository or browser JavaScript.
 ## Web version limitations
 
 - SoundCloud API calls are routed through the Worker. Client ID discovery inspects SoundCloud's public frontend assets; this can break if SoundCloud changes its website or restricts those assets.
-- The old Android/iOS cookie login using `oauth_token` cannot be reused on an ordinary web page. A page hosted on a different domain cannot read SoundCloud's private cookies. The web player is currently aimed at public tracks and public profiles; the old cookie-login button shows an explanation instead of attempting an incompatible flow.
+- The old Android/iOS cookie login using `oauth_token` cannot be reused on an ordinary web page. A page hosted on a different domain cannot read SoundCloud's private cookies. The web player is currently aimed at public tracks and public profiles; the old cookie-login button displays an explanation instead of attempting an incompatible flow. Empty or invalid responses from `/api/client-id` now produce a descriptive message instead of `Unexpected end of JSON input`.
 - Full SoundCloud account authorization and account actions are not implemented. They need a supported OAuth flow for a registered application with an allowed redirect URL.
 - Media Session exposes track metadata and supported browser controls. Safari/iOS and Telegram may still suspend a SoundCloud iframe when the phone is locked or the app is backgrounded. Background playback is not guaranteed, especially inside Telegram.
 - The service worker caches only the application shell. Search and streaming require an internet connection.
