@@ -1,0 +1,29 @@
+name: Validate SCWave web app
+
+on:
+  push:
+    branches: [web-pwa]
+  pull_request:
+    branches: [web-pwa]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check JavaScript syntax
+        run: |
+          node --check web/web-bridge.js
+          node --input-type=module --check < worker/index.js
+      - name: Validate Worker config and PWA files
+        run: |
+          node -e "JSON.parse(require('fs').readFileSync('wrangler.jsonc', 'utf8'))"
+          node -e "JSON.parse(require('fs').readFileSync('web/manifest.webmanifest', 'utf8'))"
+          test -s web/index.html
+          test -s web/sw.js
+          test -s web/icon.svg
