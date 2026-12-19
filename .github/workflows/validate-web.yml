@@ -19,8 +19,8 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check web/web-bridge.js
-          node --check functions/api/[[path]].js
-          node --check functions/api/client-id.js
+          node --input-type=module --check < 'functions/api/[[path]].js'
+          node --input-type=module --check < functions/api/client-id.js
       - name: Validate PWA manifest and files
         run: |
           node -e "JSON.parse(require('fs').readFileSync('web/manifest.webmanifest', 'utf8'))"
