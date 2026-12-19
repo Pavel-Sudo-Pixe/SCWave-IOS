@@ -5,7 +5,6 @@
   const MEDIA_ACTIONS = {
     play: "play", pause: "pause",
     previoustrack: "prev", nexttrack: "next",
-    seekbackward: "prev", seekforward: "next"
   };
 
   function json(value) {
