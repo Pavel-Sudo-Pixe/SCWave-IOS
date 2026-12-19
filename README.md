@@ -1,37 +1,47 @@
-# SCWave iOS
+# SCWave
 
-Native iOS shell for SCWave. The original Android HTML player is reused inside WKWebView; iOS-specific behavior is implemented in Swift.
+SCWave содержит нативный iOS-проект и веб-версию. Веб-версия открывается по ссылке, устанавливается на главный экран телефона и может быть запущена как Telegram Mini App.
 
-## Project layout
+## Веб-версия
 
-- SCWave-iOS/SCWaveApp.swift — SwiftUI app entry point.
-- SCWave-iOS/WebPlayer/PlayerView.swift — WKWebView host, safe-area insets, and sign-in navigation.
-- SCWave-iOS/WebPlayer/BridgeHandler.swift — JavaScript bridge matching the existing Android SCBridge contract.
-- SCWave-iOS/WebPlayer/index.html — original 147 KB SCWave web interface, copied unchanged from the Android repository.
-- SCWave-iOS/SoundCloud/SoundCloudAPI.swift — SoundCloud API HTTP requests and legacy client-id discovery.
-- SCWave-iOS/SoundCloud/SoundCloudAuth.swift — SoundCloud WebKit cookie access.
-- SCWave-iOS/Audio/AudioSession.swift — iOS playback audio session.
-- SCWave-iOS/Audio/NowPlayingManager.swift — lock-screen metadata and remote transport commands.
-- SCWave-iOS/Info.plist — app metadata and the audio background mode.
+Файлы сайта находятся в корне репозитория. Cloudflare Pages Functions в `functions/` проксируют SoundCloud API и находят публичный client ID.
 
-## Open in Xcode
+### Публикация через Cloudflare Pages
 
-1. Open SCWave.xcodeproj.
-2. Select the SCWave scheme.
-3. In Signing & Capabilities, select your Apple development team.
-4. Connect an iPhone or choose an iOS Simulator.
-5. Build and run.
+1. Войти в Cloudflare и открыть **Workers & Pages → Create application → Pages → Connect to Git**.
+2. Подключить GitHub и выбрать `Pavel-Sudo-Pixe/SCWave-IOS`.
+3. Выбрать production branch `web-pwa`.
+4. Build command оставить пустой; Build output directory указать `.` (корень репозитория). Root directory оставить корневым.
+5. Запустить deploy. Cloudflare Pages должен опубликовать статические файлы и функции из `functions/`.
+6. После публикации открыть HTTPS-адрес проекта вида `https://<project>.pages.dev`.
 
-The bundle identifier is com.scwave.ios. Change it if it is already used by another app in your Apple Developer account.
+Для базовой веб-сборки секреты и токены Cloudflare не нужны. Не добавляй пароли, bot token или приватные ключи в файлы репозитория.
 
-## Current limitations
+### Установка на iPhone
 
-- The SoundCloud client ID is discovered by inspecting SoundCloud's public web assets, matching the original Android bridge. This is brittle and should eventually be replaced with credentials and an OAuth flow supported for your registered SoundCloud application.
-- The existing HTML player expects the legacy oauth_token cookie flow. Sign-in must be verified with a real SoundCloud account.
-- iOS does not expose a general-purpose equivalent of Android's Visualizer for capturing audio rendered by a third-party iframe. The web visualizer remains animated, but real FFT capture is not implemented.
-- Background playback, lock-screen controls, and remote commands require testing on a physical iPhone. A successful Xcode build alone does not prove SoundCloud audio continues after the app is backgrounded.
-- The project has not yet been built with Xcode in this environment.
+1. Открыть опубликованный адрес в **Safari**.
+2. Нажать **Поделиться → На экран Домой**.
+3. Подтвердить добавление и запускать SCWave с новой иконки.
 
-## Source
+На Android открыть сайт в Chrome и выбрать **Установить приложение** или **Добавить на главный экран**.
 
-The bundled index.html is copied from the Pavel-Sudo-Pixe/scwave-android repository.
+### Telegram Mini App
+
+Используй тот же HTTPS-адрес в настройках своего бота через [@BotFather](https://t.me/BotFather). Подробная последовательность: [TELEGRAM.md](./TELEGRAM.md). Отдельный сервер Telegram-бота для открытия плеера не нужен.
+
+## Ограничения веб-версии
+
+- Запросы идут через Cloudflare Pages Functions. Получение client ID основано на публичных веб-ресурсах SoundCloud; если SoundCloud изменит их формат или ограничит доступ, endpoint потребуется обновить.
+- Старый вход по cookie `oauth_token` нельзя перенести в браузер: страница на другом домене не имеет доступа к cookie SoundCloud. Веб-версия ориентирована на публичный поиск и публичные профили. Кнопка cookie-входа показывает пояснение; ссылку на публичный профиль можно подключить в настройках.
+- Полная авторизация SoundCloud и действия от имени аккаунта не реализованы. Для них потребуется поддерживаемый OAuth flow с зарегистрированным приложением и разрешённым redirect URL.
+- Media Session добавляет доступные браузеру сведения о треке и кнопки управления. Но Safari/iOS и Telegram могут приостанавливать SoundCloud iframe после блокировки экрана или сворачивания приложения. Фоновое воспроизведение не гарантируется, особенно внутри Telegram.
+- Service worker кэширует только оболочку приложения. Для поиска и потокового воспроизведения нужна сеть.
+- Деплой Cloudflare и проверка на реальных iPhone/Android здесь не выполнялись. После публикации нужно проверить поиск, запуск треков, переключение, подключение профиля и блокировку экрана.
+
+## Нативный iOS-проект
+
+Исходники Swift и проект Xcode сохранены в `SCWave.xcodeproj` и `SCWave-iOS/`. Нативная сборка Xcode в этом окружении не запускалась.
+
+## Источник интерфейса
+
+Оригинальная Android-страница находится в `SCWave-iOS/WebPlayer/index.html`. Веб-копия в корне дополнена PWA/Telegram-интеграцией; исходную копию для нативного iOS-проекта она не меняет.
