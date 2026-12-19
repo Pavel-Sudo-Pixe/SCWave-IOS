@@ -19,10 +19,10 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check web/web-bridge.js
-          node --input-type=module --check < 'functions/api/[[path]].js'
-          node --input-type=module --check < functions/api/client-id.js
-      - name: Validate PWA manifest and files
+          node --input-type=module --check < worker/index.js
+      - name: Validate Worker config and PWA files
         run: |
+          node -e "JSON.parse(require('fs').readFileSync('wrangler.jsonc', 'utf8'))"
           node -e "JSON.parse(require('fs').readFileSync('web/manifest.webmanifest', 'utf8'))"
           test -s web/index.html
           test -s web/sw.js
