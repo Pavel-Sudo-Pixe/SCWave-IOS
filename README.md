@@ -56,3 +56,5 @@ The Swift sources and Xcode project remain in `SCWave.xcodeproj` and `SCWave-iOS
 ## Source
 
 The original Android HTML page is preserved at `SCWave-iOS/WebPlayer/index.html`. The web version in `web/` includes the browser bridge, PWA manifest and Telegram integration.
+
+<!-- Cloudflare deployment trigger: 2026-12-19 web PWA login diagnostic update -->
