@@ -4,14 +4,14 @@ SCWave содержит нативный iOS-проект и веб-версию
 
 ## Веб-версия
 
-Файлы сайта находятся в корне репозитория. Cloudflare Pages Functions в `functions/` проксируют SoundCloud API и находят публичный client ID.
+Файлы сайта находятся в каталоге `web/`; функции Cloudflare Pages находятся в корневом каталоге `functions/`. Cloudflare Pages Functions в `functions/` проксируют SoundCloud API и находят публичный client ID.
 
 ### Публикация через Cloudflare Pages
 
 1. Войти в Cloudflare и открыть **Workers & Pages → Create application → Pages → Connect to Git**.
 2. Подключить GitHub и выбрать `Pavel-Sudo-Pixe/SCWave-IOS`.
 3. Выбрать production branch `web-pwa`.
-4. Build command оставить пустой; Build output directory указать `.` (корень репозитория). Root directory оставить корневым.
+4. Build command оставить пустой; Build output directory указать `web`. Каталог `functions/` остаётся в корне репозитория и используется Pages Functions. Root directory оставить корневым.
 5. Запустить deploy. Cloudflare Pages должен опубликовать статические файлы и функции из `functions/`.
 6. После публикации открыть HTTPS-адрес проекта вида `https://<project>.pages.dev`.
 
