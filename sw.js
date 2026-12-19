@@ -23,35 +23,26 @@ self.addEventListener("fetch", event => {
 
   if (request.mode === "navigate") {
     event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
       try {
         const response = await fetch(request);
-        const cache = await caches.open(CACHE_NAME);
-        cache.put("./index.html", response.clone());
+        if (response.ok) await cache.put("./index.html", response.clone());
         return response;
       } catch (_) {
-        return (await caches.match("./index.html")) || Response.error();
+        return (await cache.match("./index.html")) || Response.error();
       }
     })());
     return;
   }
 
   event.respondWith((async () => {
-    const cached = await caches.match(request);
-    if (cached) {
-      event.waitUntil(fetch(request).then(response => {
-        if (response.ok) return caches.open(CACHE_NAME).then(cache => cache.put(request, response));
-      }).catch(() => {}));
-      return cached;
-    }
+    const cache = await caches.open(CACHE_NAME);
     try {
       const response = await fetch(request);
-      if (response.ok && url.origin === self.location.origin) {
-        const cache = await caches.open(CACHE_NAME);
-        cache.put(request, response.clone());
-      }
+      if (response.ok) await cache.put(request, response.clone());
       return response;
     } catch (_) {
-      return Response.error();
+      return (await cache.match(request)) || Response.error();
     }
   })());
 });
